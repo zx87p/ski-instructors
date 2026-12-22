@@ -28,6 +28,8 @@
 .coach-contact{display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:flex-start;gap:6px;text-align:left;max-width:100%}
 .coach-contact .mail-label{font:inherit;cursor:pointer;color:var(--aqua);background:#e9f4f3;border:1px solid #c9e5e2;border-radius:5px;padding:1px 6px;font-size:11px;font-weight:650;white-space:nowrap}
 .coach-contact .mail-label:hover{background:#d6eeea}
+.coach-contact .bio-link{display:inline-block;color:#204b83;background:#edf4ff;border:1px solid #c6d9f4;border-radius:5px;padding:1px 6px;font-size:11px;font-weight:650;text-decoration:none;white-space:nowrap}
+.coach-contact .bio-link:hover{background:#dceaff;text-decoration:underline}
 .contact-hint{font-size:13px;color:var(--muted);margin-top:12px;line-height:1.5}
 .contact-dialog{max-width:min(440px,calc(100% - 28px));width:100%;padding:0;border:1px solid #cbdde5;border-radius:14px;color:var(--ink);background:white;box-shadow:0 12px 60px #102b4040}
 .contact-dialog::backdrop{background:#122d43a1}
@@ -62,7 +64,7 @@
 </div>
 <div class="toolrow"><div class="tabs" aria-label="顯示方式"><button id="byResort" aria-pressed="true">依雪場查詢</button><button id="byCoach" aria-pressed="false">依教練查詢</button></div><button id="reset" class="reset">重設篩選</button></div>
 <div class="legend"><span><i class="dot confirmed"></i>本季已更新</span><span><i class="dot pending"></i>該雪場尚未更新</span><span><i class="dot history"></i>歷史紀錄（原文分隔線下方）</span></div>
-<div class="contact-hint">點擊教練 ID 可查看全部駐場雪場；點擊「站內信」可聯絡教練。</div>
+<div class="contact-hint">點擊教練 ID 可查看全部駐場雪場；「站內信」可聯絡教練；「自介文」可閱讀 PTT 原文。</div>
 </section>
 <div class="summary"><strong id="resultCount" aria-live="polite"></strong><span>資料更新：2026/12/22</span></div>
 <div id="cards" class="cards"></div>
@@ -478,7 +480,7 @@ const ptsearch=id=>'https://www.ptt.cc/bbs/SkiSnowboard/search?q='+encodeURIComp
 const aidTable='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_';
 function aidURL(a){const dec=s=>[...s].reduce((n,c)=>n*64+aidTable.indexOf(c),0);return 'https://www.ptt.cc/bbs/SkiSnowboard/M.'+dec(a.slice(0,6))+'.A.'+dec(a.slice(6)).toString(16).toUpperCase().padStart(3,'0')+'.html'}
 const bios=Object.create(null);D.forEach(r=>{if(r.aid)(bios[r.id]??=new Set()).add(r.aid)});
-const articleLinks=(id,aid='')=>{let a=aid?[aid]:[...(bios[id]||[])];return a.length?a.map((x,i)=>link(aidURL(x),a.length>1?'相關文章 '+(i+1):'自介／文章')).join(' · '):link(ptsearch(id),'板上文章')};
+const bioLinks=id=>{const a=[...(bios[id]||[])];return a.map((x,i)=>{const label=a.length>1?'自介文 '+(i+1):'自介文';return '<a class="bio-link" target="_blank" rel="noopener noreferrer" href="'+esc(aidURL(x))+'" title="'+esc(id+' '+label+' (#'+x+')')+'" aria-label="'+esc('閱讀 '+id+' '+label)+'">'+label+' ↗</a>'}).join('')};
 const norm=x=>String(x).normalize('NFKC').toLowerCase().replace(/[澤沢]/g,'沢').replace(/[溫温]/g,'温').replace(/[國国]/g,'国').replace(/[關関]/g,'関').replace(/[輕軽]/g,'軽').replace(/[樂楽]/g,'楽').replace(/[鹽塩]/g,'塩').replace(/[\s・･（）()\-]/g,'');
 const path=r=>[r.country,r.region,r.area].filter(Boolean).join(' / ');
 let mode='resort';
@@ -495,13 +497,13 @@ async function copyRecipient(){
  try{if(!navigator.clipboard?.writeText)throw Error('clipboard unavailable');await navigator.clipboard.writeText(id);$('contactStatus').textContent='已複製 '+id+'，可在 PTT 收件人欄貼上。';}
  catch(e){input.focus();input.select();$('contactStatus').textContent='請手動複製上方 ID，再貼到 PTT。';}
 }
-const coachContact=id=>'<span class="coach-contact"><button type="button" class="id" data-coach="'+esc(id)+'" aria-label="查看 '+esc(id)+' 全部駐場雪場">'+esc(id)+'</button><button type="button" class="mail-label" data-contact="'+esc(id)+'" aria-label="寄站內信給 '+esc(id)+'">站內信</button></span>';
+const coachContact=id=>'<span class="coach-contact"><button type="button" class="id" data-coach="'+esc(id)+'" aria-label="查看 '+esc(id)+' 全部駐場雪場">'+esc(id)+'</button><button type="button" class="mail-label" data-contact="'+esc(id)+'" aria-label="寄站內信給 '+esc(id)+'">站內信</button>'+bioLinks(id)+'</span>';
 $('contactClose').onclick=()=>$('contactDialog').close();
 $('copyRecipient').onclick=copyRecipient;
 $('openPTT').addEventListener('click',()=>{void copyRecipient()});
 $('viewCoach').onclick=()=>{let id=$('recipientId').value;$('contactDialog').close();showCoach(id)};
 function showResort(n){$('q').value=resorts[n].name;$('country').value='';areas();$('season').value='all';mode='resort';render();$('q').scrollIntoView({block:'center',behavior:'smooth'})}
-function row(r){const st=status(r);return '<li class="record '+(st==='history'?'history-row':'')+'"><div class="main">'+(mode==='resort'?coachContact(r.id):'<button class="id" data-resort="'+r.n+'">'+esc(r.name)+'</button>'+resortWebsite(r)+resortMap(r))+'<div class="meta">'+esc(r.years||'年份未填寫')+' · '+(mode==='resort'?articleLinks(r.id,r.aid):esc(path(r)))+'</div></div><span class="tag '+st+'">'+labels[st]+'</span></li>'}
+function row(r){const st=status(r);return '<li class="record '+(st==='history'?'history-row':'')+'"><div class="main">'+(mode==='resort'?coachContact(r.id):'<button class="id" data-resort="'+r.n+'">'+esc(r.name)+'</button>'+resortWebsite(r)+resortMap(r))+'<div class="meta">'+esc(r.years||'年份未填寫')+(mode==='resort'?(bios[r.id]?.size?'':' · '+link(ptsearch(r.id),'板上文章')):' · '+esc(path(r)))+'</div></div><span class="tag '+st+'">'+labels[st]+'</span></li>'}
 const counts={total:unique(D.map(r=>r.id)).length,confirmed:unique(D.filter(r=>status(r)==='confirmed').map(r=>r.id)).length,resorts:resorts.length};
 $('stats').innerHTML=[[counts.confirmed,'本季已更新教練'],[counts.total,'歷年登錄教練'],[counts.resorts,'收錄雪場']].map(([n,l])=>'<div class="stat"><strong>'+n+'</strong><span>'+l+'</span></div>').join('');
 function render(){
@@ -513,7 +515,7 @@ function render(){
  let last='',html='';
  for(const g of groups){const rr=rows.filter(r=>(mode==='resort'?r.n:r.id)===g).sort((a,b)=>['confirmed','pending','history'].indexOf(status(a))-['confirmed','pending','history'].indexOf(status(b)));const r=rr[0];const loc=path(r);
  if(mode==='resort'&&loc!==last){html+='<h3 class="region-title">'+esc(loc)+'</h3>';last=loc}
- const head=mode==='resort'?'<div class="breadcrumb">'+unique(rr.map(x=>x.id)).length+' 位教練 · '+rr.length+' 筆紀錄</div><h2>'+esc(r.name)+resortWebsite(r)+'</h2><div class="links">'+link(mapurl(r),'地圖')+'</div>'+resortMedia(r):'<div class="breadcrumb">'+unique(rr.map(x=>x.n)).length+' 個雪場 · '+rr.length+' 筆紀錄</div><h2>'+coachContact(r.id)+'</h2><div class="links">'+articleLinks(r.id)+'</div>';
+ const head=mode==='resort'?'<div class="breadcrumb">'+unique(rr.map(x=>x.id)).length+' 位教練 · '+rr.length+' 筆紀錄</div><h2>'+esc(r.name)+resortWebsite(r)+'</h2><div class="links">'+link(mapurl(r),'地圖')+'</div>'+resortMedia(r):'<div class="breadcrumb">'+unique(rr.map(x=>x.n)).length+' 個雪場 · '+rr.length+' 筆紀錄</div><h2>'+coachContact(r.id)+'</h2><div class="links">'+link(ptsearch(r.id),'板上文章')+'</div>';
  let body='',h=false;for(const rec of rr){if(rec.history&&!h){body+='<li class="历史header">歷史駐場資訊</li>';h=true}body+=row(rec)}
  html+='<article class="resort"><header class="card-head">'+head+'</header><ul class="records">'+body+'</ul></article>';
  }
