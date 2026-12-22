@@ -26,8 +26,8 @@
 @media(max-width:610px){.resort-media{gap:7px}.preview-caption{font-size:11px;padding:6px}.preview-fallback{font-size:10px}}
 
 .coach-contact{display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:flex-start;gap:6px;text-align:left;max-width:100%}
-.coach-contact .mail-label{color:var(--aqua);background:#e9f4f3;border:1px solid #c9e5e2;border-radius:5px;padding:1px 6px;font-size:11px;font-weight:650;white-space:nowrap}
-.coach-contact:hover .mail-label{background:#d6eeea}
+.coach-contact .mail-label{font:inherit;cursor:pointer;color:var(--aqua);background:#e9f4f3;border:1px solid #c9e5e2;border-radius:5px;padding:1px 6px;font-size:11px;font-weight:650;white-space:nowrap}
+.coach-contact .mail-label:hover{background:#d6eeea}
 .contact-hint{font-size:13px;color:var(--muted);margin-top:12px;line-height:1.5}
 .contact-dialog{max-width:min(440px,calc(100% - 28px));width:100%;padding:0;border:1px solid #cbdde5;border-radius:14px;color:var(--ink);background:white;box-shadow:0 12px 60px #102b4040}
 .contact-dialog::backdrop{background:#122d43a1}
@@ -62,12 +62,12 @@
 </div>
 <div class="toolrow"><div class="tabs" aria-label="顯示方式"><button id="byResort" aria-pressed="true">依雪場查詢</button><button id="byCoach" aria-pressed="false">依教練查詢</button></div><button id="reset" class="reset">重設篩選</button></div>
 <div class="legend"><span><i class="dot confirmed"></i>本季已更新</span><span><i class="dot pending"></i>該雪場尚未更新</span><span><i class="dot history"></i>歷史紀錄（原文分隔線下方）</span></div>
-<div class="contact-hint">如有興趣，點擊教練 ID 即可取得站內信聯絡方式。</div>
+<div class="contact-hint">點擊教練 ID 可查看全部駐場雪場；點擊「站內信」可聯絡教練。</div>
 </section>
 <div class="summary"><strong id="resultCount" aria-live="polite"></strong><span>資料更新：2026/12/22</span></div>
 <div id="cards" class="cards"></div>
 <noscript>請啟用瀏覽器 JavaScript，即可查詢完整名單。</noscript>
-<section class="notice"><h2>登錄與聯絡方式</h2><ul><li>歡迎各國駐場滑雪教練，站內信提供駐場雪場名單給板主 zx87p。</li><li>本站為 PTT BBS 滑雪板（SkiSnowboard）名單的查詢輔助頁面，教練聯絡仍以 PTT 站內信為主。點擊教練 ID 可複製收件人並開啟官方 PTT 終端機。</li><li>本名單僅供參考；如有變動請站內信通知板主。本板不介入教練與學員雙方交易。</li><li>年份為原文登錄雪季範圍；舊資料不代表仍在該雪場駐場。請以教練本人回覆為準。</li></ul><a target="_blank" rel="noopener" href="https://term.ptt.cc/">登入 PTT 站內信 ↗</a> · <a target="_blank" rel="noopener" href="https://www.ptt.cc/bbs/SkiSnowboard/index.html">SkiSnowboard 看板 ↗</a></section>
+<section class="notice"><h2>登錄與聯絡方式</h2><ul><li>歡迎各國駐場滑雪教練，站內信提供駐場雪場名單給板主 zx87p。</li><li>本站為 PTT BBS 滑雪板（SkiSnowboard）名單的查詢輔助頁面，教練聯絡仍以 PTT 站內信為主。點擊教練 ID 可查看全部駐場雪場；點擊旁邊的「站內信」可複製收件人並開啟官方 PTT 終端機。</li><li>本名單僅供參考；如有變動請站內信通知板主。本板不介入教練與學員雙方交易。</li><li>年份為原文登錄雪季範圍；舊資料不代表仍在該雪場駐場。請以教練本人回覆為準。</li></ul><a target="_blank" rel="noopener" href="https://term.ptt.cc/">登入 PTT 站內信 ↗</a> · <a target="_blank" rel="noopener" href="https://www.ptt.cc/bbs/SkiSnowboard/index.html">SkiSnowboard 看板 ↗</a></section>
 <footer class="footer">資料來源：<a target="_blank" rel="noopener" href="https://www.ptt.cc/bbs/SkiSnowboard/M.1761309731.A.E82.html">PTT 2022–2027 駐場滑雪教練名單</a><br>照片及雪道圖：優先直接引用各雪場官網公開圖檔，點擊前往官方來源；圖像權利屬原權利人。若來源未提供縮圖或禁止外連，仍可使用文字連結。<br>雪場分類與排列順序參考：<a target="_blank" rel="noopener" href="https://surfsnow.jp/">SURF&amp;SNOW 雪場資訊 ↗</a> · <a target="_blank" rel="noopener" href="https://surfsnow.jp/open/">スキー場オープン情報 ↗</a><br>收錄原始登錄紀錄；可可托海尚未確認獨立官網，提供官方資訊。妙高スキーパーク為舊官網，營業狀態需另行確認。PTT 文章若已刪除則可能無法開啟。</footer>
 </main>
 <dialog class="contact-dialog" id="contactDialog" aria-labelledby="contactTitle">
@@ -495,7 +495,7 @@ async function copyRecipient(){
  try{if(!navigator.clipboard?.writeText)throw Error('clipboard unavailable');await navigator.clipboard.writeText(id);$('contactStatus').textContent='已複製 '+id+'，可在 PTT 收件人欄貼上。';}
  catch(e){input.focus();input.select();$('contactStatus').textContent='請手動複製上方 ID，再貼到 PTT。';}
 }
-const coachContact=id=>'<button type="button" class="id coach-contact" data-contact="'+esc(id)+'" aria-label="寄站內信給 '+esc(id)+'">'+esc(id)+'<span class="mail-label">站內信</span></button>';
+const coachContact=id=>'<span class="coach-contact"><button type="button" class="id" data-coach="'+esc(id)+'" aria-label="查看 '+esc(id)+' 全部駐場雪場">'+esc(id)+'</button><button type="button" class="mail-label" data-contact="'+esc(id)+'" aria-label="寄站內信給 '+esc(id)+'">站內信</button></span>';
 $('contactClose').onclick=()=>$('contactDialog').close();
 $('copyRecipient').onclick=copyRecipient;
 $('openPTT').addEventListener('click',()=>{void copyRecipient()});
@@ -521,7 +521,7 @@ function render(){
 }
 $('q').addEventListener('input',render);$('country').addEventListener('change',()=>{areas();render()});$('area').addEventListener('change',render);$('season').addEventListener('change',render);
 $('byResort').onclick=()=>{mode='resort';render()};$('byCoach').onclick=()=>{mode='coach';render()};$('reset').onclick=()=>{$('q').value='';$('country').value='';areas();$('season').value='confirmed';mode='resort';render()};
-$('cards').addEventListener('click',e=>{const b=e.target.closest('button[data-contact],button[data-resort]');if(!b)return;if(b.dataset.contact)openContact(b.dataset.contact);else showResort(Number(b.dataset.resort))});render();
+$('cards').addEventListener('click',e=>{const b=e.target.closest('button[data-coach],button[data-contact],button[data-resort]');if(!b)return;if(b.dataset.coach)showCoach(b.dataset.coach);else if(b.dataset.contact)openContact(b.dataset.contact);else showResort(Number(b.dataset.resort))});render();
 </script>
 </body>
 </html>
