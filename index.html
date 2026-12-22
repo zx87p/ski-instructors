@@ -24,11 +24,34 @@
 .preview.unavailable{background:#f3f6f8;color:var(--muted)}
 .preview.no-image .preview-frame{aspect-ratio:16/9}
 @media(max-width:610px){.resort-media{gap:7px}.preview-caption{font-size:11px;padding:6px}.preview-fallback{font-size:10px}}
+
+.coach-contact{display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:flex-start;gap:6px;text-align:left;max-width:100%}
+.coach-contact .mail-label{color:var(--aqua);background:#e9f4f3;border:1px solid #c9e5e2;border-radius:5px;padding:1px 6px;font-size:11px;font-weight:650;white-space:nowrap}
+.coach-contact:hover .mail-label{background:#d6eeea}
+.contact-hint{font-size:13px;color:var(--muted);margin-top:12px;line-height:1.5}
+.contact-dialog{max-width:min(440px,calc(100% - 28px));width:100%;padding:0;border:1px solid #cbdde5;border-radius:14px;color:var(--ink);background:white;box-shadow:0 12px 60px #102b4040}
+.contact-dialog::backdrop{background:#122d43a1}
+.contact-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 20px;border-bottom:1px solid var(--line)}
+.contact-dialog h2{font-size:19px;margin:0}
+.contact-close{border:none;background:#edf3f6;color:var(--ink);font:inherit;font-weight:600;border-radius:7px;padding:7px 12px;cursor:pointer}
+.contact-body{padding:18px 20px}
+.contact-body p{margin:0 0 13px;line-height:1.6}
+.recipient-label{font-size:12px;font-weight:650;color:var(--muted);display:block;margin-bottom:5px}
+.recipient-row{display:flex;gap:8px;align-items:center}
+.recipient-row input{width:100%;min-width:0;border:1px solid #cbdde5;background:#f6fafb;border-radius:7px;font:700 18px/1.4 monospace;color:var(--ink);padding:9px}
+.contact-copy{white-space:nowrap;border:1px solid #bed5dd;border-radius:7px;background:#fff;color:var(--blue);padding:10px 12px;font:inherit;font-weight:650;cursor:pointer}
+.contact-status{min-height:1.6em;font-size:12px;color:var(--aqua);margin:5px 0 10px}
+.contact-steps{padding-left:21px;margin:10px 0 17px;font-size:14px;line-height:1.65}
+.contact-steps li{margin-bottom:5px}
+.contact-primary{display:block;text-align:center;color:white;background:#126a76;border-radius:9px;font-weight:750;padding:12px 9px;text-decoration:none}
+.contact-primary:hover{background:#0c5660;text-decoration:none}
+.contact-link[hidden]{display:none!important}
+.contact-link{display:block;margin:12px auto 0;border:0;background:transparent;color:var(--blue);font:inherit;font-weight:650;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
 <body>
 <nav class="top"><div class="wrap"><span class="brand">PTT · SkiSnowboard</span><a href="https://www.ptt.cc/bbs/SkiSnowboard/M.1761309731.A.E82.html" target="_blank" rel="noopener">PTT 原文 ↗</a></div></nav>
-<header class="hero"><div class="wrap"><div class="eyebrow">2026–2027 SNOW SEASON</div><h1>駐場滑雪教練名單</h1><p>查詢各地雪場的駐場教練、雪季及相關文章。請直接向教練確認最新安排。</p><div class="stats" id="stats"></div></div></header>
+<header class="hero"><div class="wrap"><div class="eyebrow">2026–2027 SNOW SEASON</div><h1>駐場滑雪教練名單</h1><p>PTT SkiSnowboard 滑雪板名單索引。查詢駐場教練及雪季，請使用 PTT 站內信聯絡教練本人。</p><div class="stats" id="stats"></div></div></header>
 <main class="wrap">
 <section class="tools" aria-label="名單搜尋">
 <div class="filtergrid">
@@ -39,13 +62,30 @@
 </div>
 <div class="toolrow"><div class="tabs" aria-label="顯示方式"><button id="byResort" aria-pressed="true">依雪場查詢</button><button id="byCoach" aria-pressed="false">依教練查詢</button></div><button id="reset" class="reset">重設篩選</button></div>
 <div class="legend"><span><i class="dot confirmed"></i>本季已更新</span><span><i class="dot pending"></i>該雪場尚未更新</span><span><i class="dot history"></i>歷史紀錄（原文分隔線下方）</span></div>
+<div class="contact-hint">如有興趣，點擊教練 ID 即可取得站內信聯絡方式。</div>
 </section>
 <div class="summary"><strong id="resultCount" aria-live="polite"></strong><span>資料更新：2026/12/22</span></div>
 <div id="cards" class="cards"></div>
 <noscript>請啟用瀏覽器 JavaScript，即可查詢完整名單。</noscript>
-<section class="notice"><h2>登錄與聯絡方式</h2><ul><li>歡迎各國駐場滑雪教練，站內信提供駐場雪場名單給板主 zx87p。</li><li>教練詳細資訊請自行站內信聯絡，或瀏覽 SkiSnowboard 板自介文。</li><li>本名單僅供參考；如有變動請站內信通知板主。本板不介入教練與學員雙方交易。</li><li>年份為原文登錄雪季範圍；舊資料不代表仍在該雪場駐場。請以教練本人回覆為準。</li></ul><a target="_blank" rel="noopener" href="https://term.ptt.cc/">登入 PTT 站內信 ↗</a> · <a target="_blank" rel="noopener" href="https://www.ptt.cc/bbs/SkiSnowboard/index.html">SkiSnowboard 看板 ↗</a></section>
+<section class="notice"><h2>登錄與聯絡方式</h2><ul><li>歡迎各國駐場滑雪教練，站內信提供駐場雪場名單給板主 zx87p。</li><li>本站為 PTT BBS 滑雪板（SkiSnowboard）名單的查詢輔助頁面，教練聯絡仍以 PTT 站內信為主。點擊教練 ID 可複製收件人並開啟官方 PTT 終端機。</li><li>本名單僅供參考；如有變動請站內信通知板主。本板不介入教練與學員雙方交易。</li><li>年份為原文登錄雪季範圍；舊資料不代表仍在該雪場駐場。請以教練本人回覆為準。</li></ul><a target="_blank" rel="noopener" href="https://term.ptt.cc/">登入 PTT 站內信 ↗</a> · <a target="_blank" rel="noopener" href="https://www.ptt.cc/bbs/SkiSnowboard/index.html">SkiSnowboard 看板 ↗</a></section>
 <footer class="footer">資料來源：<a target="_blank" rel="noopener" href="https://www.ptt.cc/bbs/SkiSnowboard/M.1761309731.A.E82.html">PTT 2022–2027 駐場滑雪教練名單</a><br>照片及雪道圖：優先直接引用各雪場官網公開圖檔，點擊前往官方來源；圖像權利屬原權利人。若來源未提供縮圖或禁止外連，仍可使用文字連結。<br>雪場分類與排列順序參考：<a target="_blank" rel="noopener" href="https://surfsnow.jp/">SURF&amp;SNOW 雪場資訊 ↗</a> · <a target="_blank" rel="noopener" href="https://surfsnow.jp/open/">スキー場オープン情報 ↗</a><br>收錄原始登錄紀錄；可可托海尚未確認獨立官網，提供官方資訊。妙高スキーパーク為舊官網，營業狀態需另行確認。PTT 文章若已刪除則可能無法開啟。</footer>
 </main>
+<dialog class="contact-dialog" id="contactDialog" aria-labelledby="contactTitle">
+<div class="contact-dialog-head"><h2 id="contactTitle">PTT 站內信聯絡</h2><button type="button" class="contact-close" id="contactClose" aria-label="關閉聯絡說明">關閉</button></div>
+<div class="contact-body">
+<p>請透過 PTT BBS 聯絡教練本人。本頁不代收或代寄站內信。</p>
+<label class="recipient-label" for="recipientId">收件人（PTT ID）</label>
+<div class="recipient-row"><input id="recipientId" readonly autocomplete="off" spellcheck="false"><button type="button" class="contact-copy" id="copyRecipient">複製 ID</button></div>
+<div class="contact-status" role="status" id="contactStatus" aria-live="polite"></div>
+<ol class="contact-steps">
+<li>開啟 PTT 官方終端機並登入。</li>
+<li>主選單進入 <strong>(M)ail 私人信件區</strong>，再選擇 <strong>(S)end 站內寄信</strong>。</li>
+<li>貼上教練 ID，輸入標題與內容後依 PTT 指示寄出。</li>
+</ol>
+<a class="contact-primary" id="openPTT" href="https://term.ptt.cc/" target="_blank" rel="noopener noreferrer">複製 ID 並開啟 PTT ↗</a>
+<button class="contact-link" id="viewCoach" type="button">查看此教練全部駐場雪場</button>
+</div>
+</dialog>
 <script>
 const resorts=[
 {"country":"台灣","region":"","area":"","name":"小叮噹","alias":"新竹 小叮噹 Ding Dong","url":"https://www.ding-dong.com.tw/park/skifacility-jp","photo":"https://www.ding-dong.com.tw/proimage/images/snow01-800x600.webp"},
@@ -447,8 +487,21 @@ fill($('country'),unique(resorts.map(r=>r.country)),'全部國家');
 function areas(){const val=$('country').value;let opts=unique(resorts.filter(r=>!val||r.country===val).flatMap(r=>[r.region,r.area]).filter(Boolean));fill($('area'),opts,'全部區域')}
 areas();
 function showCoach(id){$('q').value=id;$('country').value='';areas();$('season').value='all';mode='coach';render();$('q').scrollIntoView({block:'center',behavior:'smooth'})}
+function openContact(id){
+ const input=$('recipientId');input.value=id;$('contactStatus').textContent='';$('viewCoach').hidden=mode==='coach';$('contactDialog').showModal();input.focus();input.select();
+}
+async function copyRecipient(){
+ const input=$('recipientId'),id=input.value;
+ try{if(!navigator.clipboard?.writeText)throw Error('clipboard unavailable');await navigator.clipboard.writeText(id);$('contactStatus').textContent='已複製 '+id+'，可在 PTT 收件人欄貼上。';}
+ catch(e){input.focus();input.select();$('contactStatus').textContent='請手動複製上方 ID，再貼到 PTT。';}
+}
+const coachContact=id=>'<button type="button" class="id coach-contact" data-contact="'+esc(id)+'" aria-label="寄站內信給 '+esc(id)+'">'+esc(id)+'<span class="mail-label">站內信</span></button>';
+$('contactClose').onclick=()=>$('contactDialog').close();
+$('copyRecipient').onclick=copyRecipient;
+$('openPTT').addEventListener('click',()=>{void copyRecipient()});
+$('viewCoach').onclick=()=>{let id=$('recipientId').value;$('contactDialog').close();showCoach(id)};
 function showResort(n){$('q').value=resorts[n].name;$('country').value='';areas();$('season').value='all';mode='resort';render();$('q').scrollIntoView({block:'center',behavior:'smooth'})}
-function row(r){const st=status(r);return '<li class="record '+(st==='history'?'history-row':'')+'"><div class="main">'+(mode==='resort'?'<button class="id" data-coach="'+esc(r.id)+'">'+esc(r.id)+'</button>':'<button class="id" data-resort="'+r.n+'">'+esc(r.name)+'</button>'+resortWebsite(r)+resortMap(r))+'<div class="meta">'+esc(r.years||'年份未填寫')+' · '+(mode==='resort'?articleLinks(r.id,r.aid):esc(path(r)))+'</div></div><span class="tag '+st+'">'+labels[st]+'</span></li>'}
+function row(r){const st=status(r);return '<li class="record '+(st==='history'?'history-row':'')+'"><div class="main">'+(mode==='resort'?coachContact(r.id):'<button class="id" data-resort="'+r.n+'">'+esc(r.name)+'</button>'+resortWebsite(r)+resortMap(r))+'<div class="meta">'+esc(r.years||'年份未填寫')+' · '+(mode==='resort'?articleLinks(r.id,r.aid):esc(path(r)))+'</div></div><span class="tag '+st+'">'+labels[st]+'</span></li>'}
 const counts={total:unique(D.map(r=>r.id)).length,confirmed:unique(D.filter(r=>status(r)==='confirmed').map(r=>r.id)).length,resorts:resorts.length};
 $('stats').innerHTML=[[counts.confirmed,'本季已更新教練'],[counts.total,'歷年登錄教練'],[counts.resorts,'收錄雪場']].map(([n,l])=>'<div class="stat"><strong>'+n+'</strong><span>'+l+'</span></div>').join('');
 function render(){
@@ -460,7 +513,7 @@ function render(){
  let last='',html='';
  for(const g of groups){const rr=rows.filter(r=>(mode==='resort'?r.n:r.id)===g).sort((a,b)=>['confirmed','pending','history'].indexOf(status(a))-['confirmed','pending','history'].indexOf(status(b)));const r=rr[0];const loc=path(r);
  if(mode==='resort'&&loc!==last){html+='<h3 class="region-title">'+esc(loc)+'</h3>';last=loc}
- const head=mode==='resort'?'<div class="breadcrumb">'+unique(rr.map(x=>x.id)).length+' 位教練 · '+rr.length+' 筆紀錄</div><h2>'+esc(r.name)+resortWebsite(r)+'</h2><div class="links">'+link(mapurl(r),'地圖')+'</div>'+resortMedia(r):'<div class="breadcrumb">'+unique(rr.map(x=>x.n)).length+' 個雪場 · '+rr.length+' 筆紀錄</div><h2>'+esc(r.id)+'</h2><div class="links">'+articleLinks(r.id)+'</div>';
+ const head=mode==='resort'?'<div class="breadcrumb">'+unique(rr.map(x=>x.id)).length+' 位教練 · '+rr.length+' 筆紀錄</div><h2>'+esc(r.name)+resortWebsite(r)+'</h2><div class="links">'+link(mapurl(r),'地圖')+'</div>'+resortMedia(r):'<div class="breadcrumb">'+unique(rr.map(x=>x.n)).length+' 個雪場 · '+rr.length+' 筆紀錄</div><h2>'+coachContact(r.id)+'</h2><div class="links">'+articleLinks(r.id)+'</div>';
  let body='',h=false;for(const rec of rr){if(rec.history&&!h){body+='<li class="历史header">歷史駐場資訊</li>';h=true}body+=row(rec)}
  html+='<article class="resort"><header class="card-head">'+head+'</header><ul class="records">'+body+'</ul></article>';
  }
@@ -468,7 +521,7 @@ function render(){
 }
 $('q').addEventListener('input',render);$('country').addEventListener('change',()=>{areas();render()});$('area').addEventListener('change',render);$('season').addEventListener('change',render);
 $('byResort').onclick=()=>{mode='resort';render()};$('byCoach').onclick=()=>{mode='coach';render()};$('reset').onclick=()=>{$('q').value='';$('country').value='';areas();$('season').value='confirmed';mode='resort';render()};
-$('cards').addEventListener('click',e=>{const b=e.target.closest('button[data-coach],button[data-resort]');if(!b)return;if(b.dataset.coach)showCoach(b.dataset.coach);else showResort(Number(b.dataset.resort))});render();
+$('cards').addEventListener('click',e=>{const b=e.target.closest('button[data-contact],button[data-resort]');if(!b)return;if(b.dataset.contact)openContact(b.dataset.contact);else showResort(Number(b.dataset.resort))});render();
 </script>
 </body>
 </html>
