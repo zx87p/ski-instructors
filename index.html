@@ -54,13 +54,99 @@
 .hero h1,.hero p,.hero .eyebrow,.hero .stats{text-shadow:0 1px 3px #102b40ba}
 @media(max-width:850px){.hero{background-size:100% 100%,78% auto,cover;background-position:center,right 72%,center}}
 @media(max-width:610px){.hero{background-image:linear-gradient(90deg,#14354ee8 0%,#14354ebf 56%,#14354e73 100%),var(--hero-photo),linear-gradient(115deg,#14354e 0%,#215b72 55%,#248991 100%);background-size:100% 100%,cover,cover;background-position:center,center 73%,center}}
+.board-nav{display:flex;align-items:center;justify-content:flex-end;gap:8px 18px;flex-wrap:wrap}
+.board-nav a{white-space:nowrap}
+.board-panel{background:#fff;border:1px solid var(--line);border-radius:14px;margin:15px 0 0;padding:17px 20px;min-width:0;box-shadow:0 3px 12px #183c5409}
+.board-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px 18px;flex-wrap:wrap;margin-bottom:12px}
+.board-head h2{margin:0;font-size:18px;line-height:1.4}
+.board-head p,.board-desc{font-size:12px;color:var(--muted);margin:4px 0 0}
+.board-head-actions{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;font-size:13px}
+.board-link{display:inline-flex;align-items:center;justify-content:center;font-weight:750;color:var(--blue);background:#eaf5f6;border:1px solid #c7dfe4;border-radius:7px;padding:6px 10px;line-height:1.45;text-align:center}
+.board-link:hover{background:#d9eff1;text-decoration:none}
+.board-toggle{border:1px solid #c9d9e1;border-radius:7px;background:white;color:var(--blue);font-weight:750;padding:6px 10px}
+.board-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.board-entry{min-width:0;border:1px solid var(--line);background:#fafcfd;border-radius:10px;padding:11px 12px;display:flex;flex-direction:column;gap:6px;overflow-wrap:anywhere}
+.board-entry h3{font-size:15px;line-height:1.4;margin:0;color:var(--ink);font-weight:760}
+.board-entry h3 a{color:inherit}
+.board-meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.board-pill{font-weight:800;border-radius:5px;padding:2px 7px;font-size:11px;line-height:1.55}
+.board-pill.want{background:#e4f4f3;color:#086c70}.board-pill.sell{background:#e9eff9;color:#345e98}.board-pill.cat{background:#edf2f5;color:#465e70}
+.board-pill.closed{background:#e9edf0;color:#657581}.board-pill.expired{background:#fff2d9;color:#9a5d05}.board-pill.open{background:#e7f5ec;color:#087441}
+.board-fields{margin:0;padding:0;display:grid;gap:3px;font-size:12px;color:var(--ink)}
+.board-fields>div{display:grid;grid-template-columns:42px minmax(0,1fr);gap:5px;align-items:baseline}
+.board-fields dt{color:var(--muted);font-size:11px;white-space:nowrap}.board-fields dd{margin:0;overflow-wrap:anywhere}
+.board-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:auto;padding-top:5px;border-top:1px solid #e5edf1}
+.board-foot a{font-weight:750;font-size:12px}
+.board-extra{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.board-controls{display:grid;grid-template-columns:2fr 1fr 1.1fr;gap:9px;margin-bottom:12px}
+.board-controls .field input,.board-controls .field select{min-height:40px;padding:8px}
+.board-empty{grid-column:1/-1;text-align:center;padding:18px;color:var(--muted);border:1px dashed var(--line);border-radius:8px;font-size:13px}
+.board-disclaimer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#456173;font-size:12px;border-left:3px solid #79bec3;padding:6px 8px;margin:0 0 14px;background:#f0f6f8;border-radius:0 6px 6px 0}
+.market-hero{padding:39px 0 47px;background:linear-gradient(115deg,#14354e,#215b72 70%,#248991);color:#fff}
+.market-hero h1{margin:0 0 9px}.market-hero p{color:#d7eef3;max-width:790px;margin:0}
+.market-filter{margin-top:-20px}
+.market-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.market-controls{grid-template-columns:2fr 1fr 1.3fr}
+.market-entry{background:white;padding:16px;gap:9px;min-height:175px}
+.market-entry h3{font-size:18px}.market-entry .board-fields{font-size:13px}
+.market-entry .board-fields>div{grid-template-columns:58px minmax(0,1fr)}
+.market-price{font-size:16px;font-weight:740;color:#134e72;overflow-wrap:anywhere}
+.market-summary{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;margin:18px 0 10px}
+.market-summary strong{font-size:15px}.market-summary span{font-size:12px;color:var(--muted)}
+.market-footer{color:var(--muted);font-size:12px;padding:18px 0 30px}
+.market-info{border:1px solid var(--line);border-radius:10px;background:white;padding:14px;margin-top:18px}
+@media(max-width:850px){.board-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.board-grid .board-entry:nth-child(3):last-child{grid-column:auto}.market-controls{grid-template-columns:1fr 1fr}.market-controls .field:first-child{grid-column:1/-1}.market-controls .field:last-child{grid-column:auto}}
+@media(max-width:610px){.board-nav{gap:4px 9px}.board-nav a{font-size:11px}.top .brand{flex-shrink:0}.board-panel{padding:12px}.board-grid,.market-grid{grid-template-columns:1fr}.board-head h2{font-size:17px}.board-controls{grid-template-columns:1fr 1fr}.board-controls .field:first-child{grid-column:1/-1}.board-controls .field:last-child{grid-column:auto}.market-entry{min-height:0;padding:13px}.market-hero{padding:28px 0 42px}.market-entry h3{font-size:16px}.board-head-actions{gap:7px}.board-panel .board-head{margin-bottom:9px}}
+
+/* Author mail shortcut and two explicitly separated market sections. */
+.board-author{display:inline-flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0}
+.board-author-id{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.board-author-id strong{font-size:13px;color:var(--blue)}
+.board-foot .board-mail{display:inline-flex;align-items:center;color:#127378;background:#eaf6f5;border:1px solid #cee5e4;border-radius:5px;font-weight:750;font-size:11px;padding:2px 7px;white-space:nowrap}
+.board-foot .board-mail:hover{background:#daefed;text-decoration:none}
+.market-sections{display:grid;gap:22px}
+.market-section{min-width:0}
+.market-group-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px;padding:0 0 8px;border-bottom:1px solid var(--line)}
+.market-group-head h2{display:flex;align-items:center;gap:8px;font-size:20px;margin:0}
+.market-group-head h2 .board-pill{font-size:13px;padding:4px 9px}
+.market-group-head>span{font-size:12px;color:var(--muted)}
+.market-hero{padding:52px 0 67px;min-height:218px;background-image:linear-gradient(90deg,#14354e 0%,#14354ef5 30%,#14354e9e 58%,#14354e25 100%),var(--market-photo),linear-gradient(115deg,#14354e,#215b72 70%,#248991);background-size:100% 100%,63% auto,cover;background-position:center,right 75%,center;background-repeat:no-repeat}
+.market-hero p{max-width:580px;text-shadow:0 1px 8px #102b4070}
+@media(max-width:850px){.market-hero{background-size:100% 100%,cover,cover;background-position:center,right 72%,center;background-image:linear-gradient(90deg,#14354ef2 0%,#14354ebf 46%,#14354e52 100%),var(--market-photo),linear-gradient(115deg,#14354e,#215b72 70%,#248991)}}
+@media(max-width:610px){.market-hero{padding:33px 0 48px;min-height:184px}.market-group-head h2{font-size:18px}.board-author-id strong{font-size:12px}}
+
+/* Same segmented control treatment as the existing instructor directory. */
+.market-tabs{flex:0 0 auto;max-width:100%}.market-tabs button{min-width:105px;white-space:nowrap}.market-explainer{margin:12px 0 0}
+@media(max-width:610px){.market-tabs button{min-width:0;padding:8px 12px}.market-controls{grid-template-columns:1fr 1fr}.market-controls .field:first-child{grid-column:1/-1}}
+
+/* Distinguish the auxiliary instructor-request box from the main resort roster. */
+#recent-coach-requests{background:#eaf6f6;border:2px solid #9bc9c7;margin:-30px 0 22px;position:relative;box-shadow:0 3px 12px #246e6d0d}
+#recent-coach-requests .board-head h2,.tools .roster-head h2{color:#16565e}
+#recent-coach-requests .board-entry{background:#fff;border-color:#c8dfdf}
+#recent-coach-requests .board-disclaimer{background:#dceff0;border-left-color:#479da0}
+#recent-coach-requests .board-extra{border-top-color:#afcfce}
+#recent-coach-requests + .tools{margin-top:0}
+@media(max-width:610px){#recent-coach-requests{margin:-30px 0 18px}}
+
 </style>
 </head>
 <body>
-<nav class="top"><div class="wrap"><span class="brand">PTT · SkiSnowboard</span><a href="https://www.ptt.cc/bbs/SkiSnowboard/M.1761309731.A.E82.html" target="_blank" rel="noopener">PTT 原文 ↗</a></div></nav>
+<nav class="top"><div class="wrap"><span class="brand">PTT · SkiSnowboard</span><div class="board-nav"><a href="market.html">徵／售資訊 ↗</a><a href="https://www.ptt.cc/bbs/SkiSnowboard/index.html" target="_blank" rel="noopener">PTT 看板 ↗</a><a href="https://www.ptt.cc/bbs/SkiSnowboard/M.1761309731.A.E82.html" target="_blank" rel="noopener">PTT 原文 ↗</a></div></div></nav>
 <header class="hero"><div class="wrap"><div class="eyebrow">2026–2027 SNOW SEASON</div><h1>駐場滑雪教練名單</h1><p>PTT SkiSnowboard 滑雪板名單索引。查詢駐場教練及雪季，請使用 PTT 站內信聯絡教練本人。</p><div class="stats" id="stats"></div></div></header>
 <main class="wrap">
-<section class="tools" aria-label="名單搜尋">
+<section class="board-panel" id="recent-coach-requests" aria-labelledby="coach-heading">
+<div class="board-head"><div><h2 id="coach-heading">近期徵教練需求</h2><p id="coach-count"></p></div><div class="board-head-actions"><button type="button" class="board-toggle" id="coach-expand" aria-expanded="false" aria-controls="coach-extra">展開全部需求</button><a href="https://www.ptt.cc/bbs/SkiSnowboard/index.html" class="board-link" target="_blank" rel="noopener">前往 PTT 看板 ↗</a></div></div>
+<p class="board-disclaimer">網頁僅供查詢輔助。正式資訊、發文及聯絡皆以 PTT BBS 為主，請回原文確認需求。已過上課日期或明確過期雪季的需求不收錄。</p>
+<div class="board-grid" id="coach-recent"></div>
+<div class="board-extra" id="coach-extra" hidden>
+<div class="board-controls"><div class="field"><label for="coach-query">搜尋需求</label><input id="coach-query" type="search" placeholder="雪場、地區或 PTT ID"></div>
+<div class="field"><label for="coach-type">滑雪類型</label><select id="coach-type"><option value="">全部類型</option><option value="SKI">SKI 雙板</option><option value="SB">SB 單板</option></select></div>
+<div class="field"><label for="coach-state">資訊狀態</label><select id="coach-state"><option value="open">未標示結案／未確認逾期</option><option value="">全部需求</option><option value="expired">已逾發文期限</option><option value="closed">原文標示結案</option></select></div></div>
+<div class="board-grid" id="coach-results"></div></div>
+<p class="board-desc" id="board-scope"></p>
+</section>
+<section class="tools" aria-labelledby="roster-heading">
+<div class="board-head roster-head"><h2 id="roster-heading">駐場滑雪教練名單</h2></div>
 <div class="filtergrid">
 <div class="field"><label for="q">搜尋教練或雪場</label><input id="q" placeholder="例：JeffWu、白馬、湯澤、北海道" type="search" autocomplete="off"></div>
 <div class="field"><label for="country">國家／地區</label><select id="country"></select></div>
@@ -536,6 +622,430 @@ function render(){
 $('q').addEventListener('input',()=>{selectedResort=null;render()});$('country').addEventListener('change',()=>{selectedResort=null;areas();render()});$('area').addEventListener('change',()=>{selectedResort=null;render()});$('season').addEventListener('change',render);
 $('byResort').onclick=()=>{mode='resort';render()};$('byCoach').onclick=()=>{mode='coach';render()};$('reset').onclick=()=>{selectedResort=null;$('q').value='';$('country').value='';areas();$('area').value='';$('season').value='confirmed';mode='resort';render()};
 $('cards').addEventListener('click',e=>{const b=e.target.closest('button[data-coach],button[data-contact],button[data-resort]');if(!b)return;if(b.dataset.coach)showCoach(b.dataset.coach);else if(b.dataset.contact)openContact(b.dataset.contact);else showResort(Number(b.dataset.resort))});render();
+</script>
+<dialog class="contact-dialog" id="boardContactDialog" aria-labelledby="boardContactTitle">
+<div class="contact-dialog-head"><h2 id="boardContactTitle">PTT 站內信聯絡</h2><button type="button" class="contact-close" id="boardContactClose" aria-label="關閉聯絡說明">關閉</button></div>
+<div class="contact-body">
+<p>請透過 PTT BBS 聯絡此篇文章的發文者。本頁不代收或代寄站內信。</p>
+<label class="recipient-label" for="boardRecipientId">收件人（PTT ID）</label>
+<div class="recipient-row"><input id="boardRecipientId" readonly autocomplete="off" spellcheck="false"><button type="button" class="contact-copy" id="boardCopyRecipient">複製 ID</button></div>
+<div class="contact-status" role="status" id="boardContactStatus" aria-live="polite"></div>
+<ol class="contact-steps"><li>開啟 PTT 官方終端機並登入。</li><li>主選單進入 <strong>(M)ail 私人信件區</strong>，再選擇 <strong>(S)end 站內寄信</strong>。</li><li>貼上發文者 ID，輸入標題與內容後依 PTT 指示寄出。</li></ol>
+<a class="contact-primary" id="boardOpenPTT" href="https://term.ptt.cc/" target="_blank" rel="noopener noreferrer">複製 ID 並開啟 PTT ↗</a>
+</div></dialog>
+<script type="application/json" id="board-data">{
+  "preview": true,
+  "updated": "2026-12-26",
+  "scope": "試作取樣：2026/12/12–12/25，已核對 22 篇原文；並非完整看板清單。",
+  "rows": [
+    {
+      "url": "https://www.ptt.cc/bbs/SkiSnowboard/M.1797992474.A.BC1.html",
+      "date": "2026-12-23",
+      "action": "徵",
+      "category": "教練",
+      "title": "2027/1/20 苗場或神樂 ski教練",
+      "author": "a1210",
+      "when": "2027/1/20",
+      "place": "苗場、神樂",
+      "discipline": "SKI",
+      "price": "請報價",
+      "deadline": "2027/1/10",
+      "expires": "2027-01-10",
+      "lesson_end": "2027-01-20",
+      "season": "2026–27"
+    },
+    {
+      "url": "https://www.ptt.cc/bbs/SkiSnowboard/M.1797999674.A.08C.html",
+      "date": "2026-12-23",
+      "action": "徵",
+      "category": "教練",
+      "title": "神樂12/26",
+      "author": "ting751117",
+      "when": "12/26，3 小時或全天",
+      "place": "神樂或湯澤其他雪場",
+      "discipline": "SB",
+      "price": "12,000 以內",
+      "deadline": "12/25",
+      "expires": "2026-12-25",
+      "lesson_end": "2026-12-26",
+      "season": "2026–27"
+    },
+    {
+      "url": "https://www.ptt.cc/bbs/SkiSnowboard/M.1798075445.A.C7A.html",
+      "date": "2026-12-24",
+      "action": "徵",
+      "category": "教練",
+      "title": "12/26-12/27苗場 or 神樂Snowboard",
+      "author": "HANKSFAN",
+      "when": "2026/12/26 全天、12/27 下午",
+      "place": "苗場、神樂",
+      "discipline": "SB",
+      "price": "請報價",
+      "deadline": "12/25",
+      "expires": "2026-12-25",
+      "lesson_end": "2026-12-27",
+      "season": "2026–27"
+    },
+    {
+      "url": "https://www.ptt.cc/bbs/SkiSnowboard/M.1798107708.A.53E.html",
+      "date": "2026-12-24",
+      "action": "徵",
+      "category": "教練",
+      "title": "2027/01/19-20 黑姬/妙高 SB",
+      "author": "scarletocean",
+      "when": "2027/1/19–20",
+      "place": "黑姬高原、赤倉溫泉、池の平温泉",
+      "discipline": "SB",
+      "price": "請報價",
+      "deadline": "徵到或出發前",
+      "lesson_end": "2027-01-20",
+      "season": "2026–27"
+    },
+    {
+      "url": "https://www.ptt.cc/bbs/SkiSnowboard/M.1798169976.A.F1D.html",
+      "date": "2026-12-25",
+      "action": "徵",
+      "category": "教練",
+      "title": "廣州融創2027 5月",
+      "author": "tycar",
+      "when": "2027 年 5 月，兩個半天",
+      "place": "廣州融創",
+      "discipline": "SB",
+      "price": "請報價",
+      "deadline": "2027 年 2 月前",
+      "lesson_end": "2027-05-31"
+    },
+    {
+      "url": "https://www.ptt.cc/bbs/SkiSnowboard/M.1797446902.A.108.html",
+      "date": "2026-12-17",
+      "action": "徵",
+      "category": "教練",
+      "title": "藏王 1/21半日、1/22半日 四人",
+      "author": "qv5pn7",
+      "when": "2027/1/21–22",
+      "place": "藏王",
+      "discipline": "SB",
+      "price": "來信討論",
+      "deadline": "2026/12/31",
+      "expires": "2026-12-31",
+      "lesson_end": "2027-01-22",
+      "season": "2026–27"
+    },
+    {
+      "url": "https://www.ptt.cc/bbs/SkiSnowboard/M.1797738542.A.3F6.html",
+      "date": "2026-12-20",
+      "action": "徵",
+      "category": "教練",
+      "title": "1/20-1/22 湯澤 SB",
+      "author": "tanker",
+      "when": "2027/1/20 半天至 1/22 全天",
+      "place": "越後湯澤附近雪場",
+      "discipline": "SB",
+      "price": "請報價",
+      "deadline": "徵到為止",
+      "lesson_end": "2027-01-22",
+      "season": "2026–27"
+    },
+    {
+      "url": "https://www.ptt.cc/bbs/SkiSnowboard/M.1797918035.A.AD6.html",
+      "date": "2026-12-22",
+      "action": "徵",
+      "category": "教練",
+      "title": "1/10 手稻 單板",
+      "author": "lewisloveme",
+      "when": "2027/1/10",
+      "place": "手稻",
+      "discipline": "SB",
+      "price": "請報價",
+      "deadline": "2027/1/5",
+      "expires": "2027-01-05",
+      "lesson_end": "2027-01-10",
+      "season": "2026–27"
+    },
+    {
+      "url": "https://www.ptt.cc/bbs/SkiSnowboard/M.1797931847.A.A2B.html",
+      "date": "2026-12-22",
+      "action": "徵",
+      "category": "裝備",
+      "title": "兒童雪具",
+      "author": "naoh810322",
+      "item": "兒童雪鏡、雪帽、雪鞋、護具、單板",
+      "condition": "全新或二手",
+      "deadline": "2027 雪季結束"
+    },
+    {
+      "url": "https://www.ptt.cc/bbs/SkiSnowboard/M.1797934953.A.5BE.html",
+      "date": "2026-12-22",
+      "action": "徵",
+      "category": "裝備",
+      "title": "KORUA Shapes Transition Finder 154cm",
+      "author": "punkyhead",
+      "item": "KORUA Shapes Transition Finder 154cm",
+      "condition": "可接受全新或二手",
+      "price": "請報價",
+      "deadline": "2027/1/10",
+      "expires": "2027-01-10"
+    },
+    {
+      "url": "https://www.ptt.cc/bbs/SkiSnowboard/M.1797993616.A.99F.html",
+      "date": "2026-12-23",
+      "action": "售",
+      "category": "雪票",
+      "title": "函館七飯滑雪場 26-27 一日券5張",
+      "author": "kanzaki925",
+      "item": "2026–27 一日券，5 張",
+      "condition": "電子票券",
+      "price": "NT$700／張",
+      "deadline": "票券失效前"
+    },
+    {
+      "url": "https://www.ptt.cc/bbs/SkiSnowboard/M.1798032956.A.2FC.html",
+      "date": "2026-12-23",
+      "action": "售",
+      "category": "裝備",
+      "title": "護膝 Demon D3O zero RF",
+      "author": "ting721228",
+      "item": "Demon D3O zero RF 護膝，S",
+      "condition": "二手",
+      "price": "700",
+      "deadline": "售出止",
+      "closed": true
+    },
+    {
+      "url": "https://www.ptt.cc/bbs/SkiSnowboard/M.1798041981.A.B5B.html",
+      "date": "2026-12-24",
+      "action": "售",
+      "category": "裝備",
+      "title": "藍牙耳麥 MOTO A2 (可對講)",
+      "author": "iyve",
+      "item": "id221 MOTO A2 Plus、Pro",
+      "condition": "二手，已過保固",
+      "price": "Plus：700／Pro：800",
+      "deadline": "2027/2",
+      "expires": "2027-02-28"
+    },
+    {
+      "url": "https://www.ptt.cc/bbs/SkiSnowboard/M.1798105436.A.A10.html",
+      "date": "2026-12-24",
+      "action": "售",
+      "category": "裝備",
+      "title": "Burton AK雪衣 Green 雪褲",
+      "author": "ec2242",
+      "item": "Burton AK 雪衣、Green Clothing 雪褲",
+      "condition": "二手",
+      "price": "雪衣 NT$9,000／雪褲 NT$4,000／合購 NT$12,000",
+      "deadline": "賣出為止"
+    },
+    {
+      "url": "https://www.ptt.cc/bbs/SkiSnowboard/M.1798109906.A.DCA.html",
+      "date": "2026-12-24",
+      "action": "售",
+      "category": "住宿",
+      "title": "野澤溫泉雙人房 2/15-2/20",
+      "author": "z5776",
+      "item": "Yamagen 雙床房含早餐，2/15–20",
+      "condition": "未使用",
+      "price": "$46,500（幣別請確認）",
+      "deadline": "2027/2/1",
+      "expires": "2027-02-01"
+    },
+    {
+      "url": "https://www.ptt.cc/bbs/SkiSnowboard/M.1798200076.A.7E3.html",
+      "date": "2026-12-25",
+      "action": "售",
+      "category": "雪票",
+      "title": "留壽都25/26雪票 一大兩小21H",
+      "author": "shockho",
+      "item": "內文：26/27 雪票，一大兩小，各餘 21 小時（雪季請核對原文）",
+      "price": "成人 3,500／兒童 2,000",
+      "deadline": "雪季結束前"
+    },
+    {
+      "url": "https://www.ptt.cc/bbs/SkiSnowboard/M.1797067071.A.5B8.html",
+      "date": "2026-12-12",
+      "action": "徵",
+      "category": "學伴",
+      "title": "2027/2/1～2/3手稻雙板 日期可調",
+      "author": "qf852741963",
+      "when": "2027/2/1–3，日期可談",
+      "place": "手稻",
+      "discipline": "SKI",
+      "price": "¥375,000 課程費用，兩人均分",
+      "deadline": "2026/12",
+      "expires": "2026-12-31"
+    },
+    {
+      "url": "https://www.ptt.cc/bbs/SkiSnowboard/M.1797253566.A.DD0.html",
+      "date": "2026-12-14",
+      "action": "徵",
+      "category": "室友",
+      "title": "1/3-14 苗場六日町石打丸山 女",
+      "author": "u055765",
+      "when": "1/3–14",
+      "place": "苗場、六日町、石打丸山",
+      "discipline": "SKI／SB",
+      "price": "約 NT$2,000／晚",
+      "deadline": "12/31",
+      "expires": "2026-12-31"
+    },
+    {
+      "url": "https://www.ptt.cc/bbs/SkiSnowboard/M.1797405502.A.317.html",
+      "date": "2026-12-16",
+      "action": "售",
+      "category": "課程",
+      "title": "DBC兩天一對二滑雪教練課",
+      "author": "tiffany0922",
+      "item": "DBC 一對二全天課程 × 2 天",
+      "condition": "全新",
+      "price": "25,000（可議）",
+      "deadline": "12/26",
+      "expires": "2026-12-26"
+    },
+    {
+      "url": "https://www.ptt.cc/bbs/SkiSnowboard/M.1797474643.A.EB0.html",
+      "date": "2026-12-17",
+      "action": "售",
+      "category": "裝備",
+      "title": "兒童Burton雪衣 North Face雪鞋",
+      "author": "niarllams",
+      "item": "Burton 3T 雪衣、North Face 18cm 雪鞋",
+      "condition": "二手",
+      "price": "雪衣 1,800／雪鞋 1,300",
+      "deadline": "2026/2027 雪季結束"
+    },
+    {
+      "url": "https://www.ptt.cc/bbs/SkiSnowboard/M.1797622286.A.399.html",
+      "date": "2026-12-19",
+      "action": "售",
+      "category": "裝備",
+      "title": "Burton Wheelie雪板袋（滾輪）灰",
+      "author": "Nightu05",
+      "item": "Burton Wheelie 滑雪板袋",
+      "condition": "新品",
+      "price": "$4,900",
+      "deadline": "不超過下個雪季結束"
+    },
+    {
+      "url": "https://www.ptt.cc/bbs/SkiSnowboard/M.1797834790.A.01F.html",
+      "date": "2026-12-21",
+      "action": "徵",
+      "category": "雪票",
+      "title": "留壽都26-27 4-6小時雪票",
+      "author": "R9naldo",
+      "item": "26–27 小時券，4–6 小時 × 10 張",
+      "price": "請報價",
+      "deadline": "2027/3/7",
+      "expires": "2027-03-07"
+    }
+  ]
+}</script>
+<script>(()=>{
+  'use strict';
+  const data=JSON.parse(document.getElementById('board-data').textContent);
+  const $=id=>document.getElementById(id);
+  const today=data.preview?data.updated:new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  const state=r=>r.closed?'closed':r.expires && r.expires<today?'expired':'open';
+  const labels={open:'未標示結案',expired:'已逾發文期限',closed:'原文標示結案'};
+  const sorted=[...data.rows].sort((a,b)=>b.date.localeCompare(a.date)||b.url.localeCompare(a.url));
+  const coach=sorted.filter(r=>r.action==='徵'&&r.category==='教練'&&!(r.lesson_end&&r.lesson_end<today)&&!(r.season_end&&r.season_end<today));
+  const market=sorted.filter(r=>!(r.action==='徵'&&r.category==='教練'));
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const search=(r,q)=>Object.values(r).join(' ').normalize('NFKC').toLocaleLowerCase().includes(q.normalize('NFKC').trim().toLocaleLowerCase());
+  const safeLink=r=>/^https:\/\/www\.ptt\.cc\/bbs\/SkiSnowboard\/M\.\d+\.A\.[A-Fa-f0-9]+\.html$/.test(r.url)?esc(r.url):'https://www.ptt.cc/bbs/SkiSnowboard/index.html';
+  const href=r=>'href="'+safeLink(r)+'" target="_blank" rel="noopener noreferrer"';
+  const tag=(label,cl)=>'<span class="board-pill '+cl+'">'+esc(label)+'</span>';
+  const field=(k,v)=>v?'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>':'';
+  const authorLink=r=>{
+    const id=String(r.author||'').trim();
+    if(!id)return '<span>發文者：未載明</span>';
+    return '<span class="board-author"><span class="board-author-id">發文者：<strong>'+esc(id)+'</strong></span><a class="board-mail" href="https://term.ptt.cc/" target="_blank" rel="noopener noreferrer" data-board-contact="'+esc(id)+'" aria-label="寄站內信給 '+esc(id)+'">站內信</a></span>';
+  };
+  const card=(r,marketView=false)=>{
+    const status=state(r);
+    let rows='';
+    if(r.when||r.place||r.discipline){
+      rows+=field('時間',r.when)+field('地點',r.place)+field('類型',r.discipline);
+    }else{
+      rows+=field('品項',r.item)+field('狀態',r.condition);
+    }
+    if(!marketView)rows+=field('預算',r.price);
+    rows+=field('期限',r.deadline||'請見原文');
+    return '<article class="board-entry '+(marketView?'market-entry':'')+'">'+
+      '<div class="board-meta">'+tag(r.action,r.action==='徵'?'want':'sell')+tag(r.category,'cat')+(r.season?tag(r.season+' 雪季','cat'):'')+tag(labels[status],status)+'<span>'+esc(r.date.replaceAll('-','/'))+'</span></div>'+
+      '<h3><a '+href(r)+'>'+esc(r.title)+'</a></h3>'+
+      (marketView?'<div class="market-price">'+esc(r.price||'價格請見原文')+'</div>':'')+
+      '<dl class="board-fields">'+rows+'</dl>'+
+      '<div class="board-foot">'+authorLink(r)+'<a '+href(r)+'>PTT 原文 ↗</a></div></article>';
+  };
+  const fill=(el,arr,marketView)=>el.innerHTML=arr.length?arr.map(r=>card(r,marketView)).join(''):'<div class="board-empty">沒有符合條件的文章。<br>也可回到 PTT 查看最新發文。</div>';
+  const label=data.preview?data.scope:data.scope+' 更新：'+data.updated.replaceAll('-','/')+'（台灣時間）。';
+  if($('board-scope'))$('board-scope').textContent=label;
+  // Keep the PTT contact workflow on the official BBS: copy the correct
+  // recipient, then open the terminal. Do not send or log in on the user's behalf.
+  const boardDialog=$('boardContactDialog');
+  if(boardDialog){
+    const recipient=$('boardRecipientId'),message=$('boardContactStatus');
+    async function copyAuthor(){
+      try{
+        if(!navigator.clipboard?.writeText)throw Error('clipboard unavailable');
+        await navigator.clipboard.writeText(recipient.value);
+        message.textContent='已複製 '+recipient.value+'，請在 PTT 收件人欄貼上。';
+      }catch(e){recipient.focus();recipient.select();message.textContent='請手動複製上方 ID，再貼到 PTT 收件人欄。';}
+    }
+    for(const id of ['coach-recent','coach-results','market-results']){
+      const container=$(id);if(!container)continue;
+      container.addEventListener('click',event=>{
+        const link=event.target.closest('a[data-board-contact]');
+        if(!link||!container.contains(link)||typeof boardDialog.showModal!=='function')return;
+        event.preventDefault();
+        recipient.value=link.dataset.boardContact;message.textContent='';
+        boardDialog.showModal();recipient.focus();recipient.select();
+      });
+    }
+    $('boardContactClose').addEventListener('click',()=>boardDialog.close());
+    $('boardCopyRecipient').addEventListener('click',copyAuthor);
+    $('boardOpenPTT').addEventListener('click',()=>{void copyAuthor()});
+  }
+  if($('coach-recent')){
+    const active=coach.filter(r=>state(r)==='open');
+    $('coach-count').textContent=active.length+' 篇未標示結案／未確認逾期';
+    fill($('coach-recent'),active.slice(0,3),false);
+    const extra=$('coach-extra'),toggle=$('coach-expand');
+    toggle.textContent='展開全部需求（'+coach.length+'）';
+    const draw=()=>{
+      const q=$('coach-query').value,t=$('coach-type').value,s=$('coach-state').value;
+      fill($('coach-results'),coach.filter(r=>(!t||(r.discipline||'').includes(t))&&(!s||s===state(r))&&search(r,q)),false);
+    };
+    toggle.addEventListener('click',()=>{
+      const open=extra.hidden;extra.hidden=!open;toggle.setAttribute('aria-expanded',String(open));
+      toggle.textContent=open?'收合需求':'展開全部需求（'+coach.length+'）';if(open)draw();
+    });
+    ['coach-query','coach-type','coach-state'].forEach(id=>$(id).addEventListener(id==='coach-query'?'input':'change',draw));
+  }
+  if($('market-results')){
+    const order=['裝備','課程','住宿','雪票','堂票','學伴','室友','雪伴','揪團','交通','其他'];
+    const kinds=[...new Set(market.map(r=>r.category))].sort((a,b)=>(order.indexOf(a)+1||99)-(order.indexOf(b)+1||99)||a.localeCompare(b,'zh-Hant'));
+    for(const k of kinds){const o=document.createElement('option');o.value=k;o.textContent=k;$('market-category').append(o)}
+    let action='售';
+    const draw=()=>{
+      const q=$('market-query').value,k=$('market-category').value,s=$('market-state').value;
+      $('market-sell').setAttribute('aria-pressed',String(action==='售'));
+      $('market-want').setAttribute('aria-pressed',String(action==='徵'));
+      const arr=market.filter(r=>r.action===action&&(!k||r.category===k)&&(!s||state(r)===s)&&search(r,q));
+      $('market-count').textContent='找到 '+arr.length+' 篇文章';
+      const sections=[['售','出售'],['徵','徵求']].filter(([groupAction])=>groupAction===action);
+      $('market-results').innerHTML=sections.map(([action,title])=>{
+        const group=arr.filter(r=>r.action===action);
+        return '<section class="market-section" data-market-group="'+action+'" aria-label="'+title+'文章"><div class="market-group-head"><h2>'+tag(action,action==='售'?'sell':'want')+' '+title+'</h2><span>'+group.length+' 篇文章</span></div><div class="board-grid market-grid">'+(group.length?group.map(r=>card(r,true)).join(''):'<div class="board-empty">沒有符合條件的'+title+'文章。</div>')+'</div></section>';
+      }).join('');
+    };
+    $('market-sell').addEventListener('click',()=>{action='售';draw()});
+    $('market-want').addEventListener('click',()=>{action='徵';draw()});
+    ['market-query','market-category','market-state'].forEach(id=>$(id).addEventListener(id==='market-query'?'input':'change',draw));
+    $('market-reset').addEventListener('click',()=>{for(const id of ['market-query','market-category'])$(id).value='';action='售';$('market-state').value='open';draw()});
+    draw();
+  }
+})();
 </script>
 </body>
 </html>
