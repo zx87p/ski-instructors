@@ -157,6 +157,38 @@ def article_body(raw):
     for el in root.xpath('.//*[contains(concat(" ", normalize-space(@class), " "), " article-metaline ") or contains(concat(" ", normalize-space(@class), " "), " article-metaline-right ") or contains(concat(" ", normalize-space(@class), " "), " push ")]'):
         el.drop_tree()
     return root.text_content()
+def article_snapshot(raw, checked):
+    """Public article preview; preserve visible text and links, not untrusted HTML.
+    Omit station/IP footer and direct contact details; contact stays on PTT.
+    """
+    doc=html.fromstring(raw.decode('utf-8') if isinstance(raw,bytes) else raw)
+    mains=doc.xpath('//*[@id="main-content"]')
+    if len(mains)!=1:raise ValueError('Article preview has no main-content')
+    root=mains[0]
+    meta=root.xpath('.//span[contains(concat(" ",normalize-space(@class)," ")," article-meta-value ")]')
+    posted=meta[-1].text_content().strip() if len(meta)>=4 else ''
+    push_nodes=root.xpath('.//*[contains(concat(" ",normalize-space(@class)," ")," push ")]')
+    def redact(value):
+        value=re.sub(r'[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}', '[聯絡資訊請見 PTT 原文]',value)
+        return re.sub(r'(?<!\d)(?:\+?886[-\s]?)?0?9\d{2}[-\s]?\d{3}[-\s]?\d{3}(?!\d)', '[聯絡資訊請見 PTT 原文]',value)
+    pushes=[redact(' '.join(n.text_content().split()).strip()) for n in push_nodes]
+    pushes=[re.sub(r'(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])','',line).strip() for line in pushes]
+    body=article_body(raw)
+    body=re.split(r'(?m)^\s*※\s*(?:發信站|文章網址|編輯:)',body,maxsplit=1)[0].strip()
+    # Hide contact-field values (including continued lines), retain all other fields.
+    lines=[]; in_contact=False
+    for line in body.splitlines():
+        match=FIELD.match(norm(line))
+        if match:
+            in_contact=re.sub(r'\s+','',match.group(1))=='聯絡方式'
+            if in_contact:
+                lines.append('聯絡方式：請透過站內信或回 PTT 原文確認。')
+                continue
+        elif in_contact and (not line.strip() or line.strip()=='--' or line.strip().startswith('※')):
+            in_contact=False
+        if not in_contact:lines.append(redact(line))
+    return dict(body='\n'.join(lines).strip(),pushes=pushes,posted=posted,checked=checked)
+
 def fetch(url,allow_missing=False):
     if not url.startswith(BASE):raise ValueError('Unexpected source URL')
     time.sleep(1.2)
@@ -355,7 +387,9 @@ def refresh(directory):
         c=cache.get(url)
         if c and c.get('title')==meta['title'] and c.get('author')==meta['author']:
             newcache[url]=c
-            if c['checked'] < (now-timedelta(hours=24)).isoformat():rechecks.append((c['checked'],url))
+            # One-time backfill for records cached before article previews existed.
+            if c.get('record') and not c['record'].get('article'):rechecks.append(('',url))
+            elif c['checked'] < (now-timedelta(hours=24)).isoformat():rechecks.append((c['checked'],url))
         else:rechecks.append(('',url))
     recent=[url for checked,url in sorted(rechecks) if not checked]
     older=[url for checked,url in sorted(rechecks) if checked][:24]
@@ -363,6 +397,7 @@ def refresh(directory):
         if i % 25 == 0: print(f'Checking article {i+1}/{len(recent+older)}', flush=True)
         meta=listed[url];raw=fetch(url,allow_missing=True)
         record=make_record(meta['title'],url,meta['author'],article_body(raw)) if raw is not None else None
+        if record:record['article']=article_snapshot(raw,now.isoformat())
         newcache[url]={**meta,'checked':now.isoformat(),'record':record}
     rows=[r['record'] for r in newcache.values() if r.get('record')]
     if not rows:raise ValueError('No valid rows: preserve previous preview')
