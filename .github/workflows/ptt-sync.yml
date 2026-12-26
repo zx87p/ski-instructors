@@ -2,7 +2,7 @@ name: Sync PTT board and publish Pages
 on:
   workflow_dispatch:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '17 23 * * *'
   push:
     branches: [main]
     paths:
@@ -16,7 +16,7 @@ permissions:
   id-token: write
 concurrency:
   group: ptt-pages
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -35,6 +35,7 @@ jobs:
           key: ptt-board-v1-${{ hashFiles('board_sync.py') }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             ptt-board-v1-${{ hashFiles('board_sync.py') }}-
+            ptt-board-v1-
       - name: Synchronize public SkiSnowboard posts
         run: python -u board_sync.py .
       - name: Validate and prepare public HTML
