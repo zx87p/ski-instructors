@@ -1,0 +1,66 @@
+name: Sync PTT board and publish Pages
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - market.html
+      - board_sync.py
+      - .github/workflows/ptt-sync.yml
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: ptt-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install parser
+        run: python -m pip install 'lxml>=5,<7'
+      - name: Restore previous public-post metadata cache
+        uses: actions/cache@v4
+        with:
+          path: board-cache.json
+          key: ptt-board-v1-${{ hashFiles('board_sync.py') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            ptt-board-v1-${{ hashFiles('board_sync.py') }}-
+      - name: Synchronize public SkiSnowboard posts
+        run: python -u board_sync.py .
+      - name: Validate and prepare public HTML
+        run: |
+          python - <<'PY'
+          import json, re
+          from pathlib import Path
+          pat = r'<script type="application/json" id="board-data">(.*?)</script>'
+          payloads = [json.loads(re.search(pat, Path(name).read_text(), re.S)[1]) for name in ('index.html', 'market.html')]
+          assert payloads[0] == payloads[1]
+          assert payloads[0]['preview'] is False
+          print('Validated', len(payloads[0]['rows']), 'records')
+          PY
+          mkdir -p _site
+          cp index.html market.html _site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy verified HTML
+        id: deployment
+        uses: actions/deploy-pages@v4
