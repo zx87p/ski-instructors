@@ -128,6 +128,27 @@
 #recent-coach-requests + .tools{margin-top:0}
 @media(max-width:610px){#recent-coach-requests{margin:-30px 0 18px}}
 
+
+/* In-page PTT article reader; does not change filters or card layout. */
+.article-dialog{width:min(840px,calc(100% - 32px));max-width:none;max-height:calc(100dvh - 38px);padding:0;border:1px solid #cbdde5;border-radius:14px;color:var(--ink);background:#fff;box-shadow:0 12px 60px #102b4040;overflow:hidden}
+.article-dialog[open]{display:flex;flex-direction:column}
+.article-dialog::backdrop{background:#122d43a1}
+body:has(.article-dialog[open]){overflow:hidden}
+.article-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:17px 21px 13px;border-bottom:1px solid var(--line);flex-shrink:0}
+.article-dialog-head h2{font-size:20px;line-height:1.4;margin:0;overflow-wrap:anywhere}
+.article-dialog-head .contact-close{flex-shrink:0}
+.article-dialog-meta{font-size:12px;color:var(--muted);margin-top:5px}
+.article-dialog-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 21px;border-bottom:1px solid var(--line);flex-shrink:0}
+.article-dialog-tools button{font-weight:750;color:var(--blue);background:#eaf5f6;border:1px solid #c7dfe4;border-radius:7px;padding:6px 10px;cursor:pointer}
+.article-dialog-note{font-size:12px;color:var(--muted);margin-left:auto}
+.article-scroll{padding:16px 21px 22px;overflow:auto;overscroll-behavior:contain;min-height:0}
+.article-text{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;font:14px/1.7 ui-monospace,SFMono-Regular,Menlo,"Microsoft JhengHei",monospace;margin:0;color:var(--ink)}
+.article-text a{text-decoration:underline;text-underline-offset:2px}
+.article-pushes{border-top:1px solid var(--line);margin-top:18px;padding-top:12px}
+.article-pushes h3{font-size:15px;margin:0 0 8px}
+.article-push{white-space:pre-wrap;overflow-wrap:anywhere;padding:5px 0;font:13px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;border-bottom:1px solid #edf2f5}
+.article-unavailable{color:var(--muted);white-space:pre-wrap}
+@media(max-width:610px){.article-dialog{width:calc(100% - 12px);max-height:calc(100dvh - 12px);border-radius:10px}.article-dialog-head{padding:12px 13px 10px}.article-dialog-head h2{font-size:17px}.article-dialog-tools{padding:8px 13px}.article-dialog-note{width:100%;margin:0}.article-scroll{padding:13px}.article-text{font-size:13px}}
 </style>
 </head>
 <body>
@@ -633,6 +654,12 @@ $('cards').addEventListener('click',e=>{const b=e.target.closest('button[data-co
 <ol class="contact-steps"><li>開啟 PTT 官方終端機並登入。</li><li>主選單進入 <strong>(M)ail 私人信件區</strong>，再選擇 <strong>(S)end 站內寄信</strong>。</li><li>貼上發文者 ID，輸入標題與內容後依 PTT 指示寄出。</li></ol>
 <a class="contact-primary" id="boardOpenPTT" href="https://term.ptt.cc/" target="_blank" rel="noopener noreferrer">複製 ID 並開啟 PTT ↗</a>
 </div></dialog>
+
+<dialog class="article-dialog" id="boardArticleDialog" aria-labelledby="boardArticleTitle">
+  <header class="article-dialog-head"><div><h2 id="boardArticleTitle"></h2><div class="article-dialog-meta" id="boardArticleMeta"></div></div><button type="button" id="boardArticleClose" class="contact-close" aria-label="關閉原文預覽" autofocus>✕ 關閉</button></header>
+  <div class="article-dialog-tools"><a class="board-link" id="boardArticleOriginal" href="https://www.ptt.cc/bbs/SkiSnowboard/index.html" target="_blank" rel="noopener noreferrer">前往 PTT 原文 ↗</a><button type="button" id="boardArticleMail">站內信</button><span class="article-dialog-note" id="boardArticleNote"></span></div>
+  <div class="article-scroll" id="boardArticleScroll" tabindex="0"><div id="boardArticleBody" class="article-text"></div><section class="article-pushes" id="boardArticlePushes" hidden><h3>推文</h3><div id="boardArticlePushList"></div></section></div>
+</dialog>
 <script type="application/json" id="board-data">{
   "preview": true,
   "updated": "2026-12-26",
@@ -950,9 +977,9 @@ $('cards').addEventListener('click',e=>{const b=e.target.closest('button[data-co
   const coach=sorted.filter(r=>r.action==='徵'&&r.category==='教練'&&!(r.lesson_end&&r.lesson_end<today)&&!(r.season_end&&r.season_end<today));
   const market=sorted.filter(r=>!(r.action==='徵'&&r.category==='教練'));
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const search=(r,q)=>Object.values(r).join(' ').normalize('NFKC').toLocaleLowerCase().includes(q.normalize('NFKC').trim().toLocaleLowerCase());
+  const search=(r,q)=>Object.entries(r).filter(([key])=>key!=='article').map(([,value])=>value).join(' ').normalize('NFKC').toLocaleLowerCase().includes(q.normalize('NFKC').trim().toLocaleLowerCase());
   const safeLink=r=>/^https:\/\/www\.ptt\.cc\/bbs\/SkiSnowboard\/M\.\d+\.A\.[A-Fa-f0-9]+\.html$/.test(r.url)?esc(r.url):'https://www.ptt.cc/bbs/SkiSnowboard/index.html';
-  const href=r=>'href="'+safeLink(r)+'" target="_blank" rel="noopener noreferrer"';
+  const href=r=>'href="'+safeLink(r)+'" data-board-article="true" aria-haspopup="dialog" target="_blank" rel="noopener noreferrer"';
   const tag=(label,cl)=>'<span class="board-pill '+cl+'">'+esc(label)+'</span>';
   const field=(k,v)=>v?'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>':'';
   const authorLink=r=>{
@@ -975,7 +1002,7 @@ $('cards').addEventListener('click',e=>{const b=e.target.closest('button[data-co
       '<h3><a '+href(r)+'>'+esc(r.title)+'</a></h3>'+
       (marketView?'<div class="market-price">'+esc(r.price||'價格請見原文')+'</div>':'')+
       '<dl class="board-fields">'+rows+'</dl>'+
-      '<div class="board-foot">'+authorLink(r)+'<a '+href(r)+'>PTT 原文 ↗</a></div></article>';
+      '<div class="board-foot">'+authorLink(r)+'<a '+href(r)+'>PTT 原文</a></div></article>';
   };
   const fill=(el,arr,marketView)=>el.innerHTML=arr.length?arr.map(r=>card(r,marketView)).join(''):'<div class="board-empty">沒有符合條件的文章。<br>也可回到 PTT 查看最新發文。</div>';
   const label=data.preview?data.scope:data.scope+' 更新：'+data.updated.replaceAll('-','/')+'（台灣時間）。';
@@ -1005,6 +1032,68 @@ $('cards').addEventListener('click',e=>{const b=e.target.closest('button[data-co
     $('boardContactClose').addEventListener('click',()=>boardDialog.close());
     $('boardCopyRecipient').addEventListener('click',copyAuthor);
     $('boardOpenPTT').addEventListener('click',()=>{void copyAuthor()});
+  }
+
+  // Render synchronized PTT text with safe clickable URLs; never insert source HTML.
+  const articleDialog=$('boardArticleDialog');
+  const recordsByUrl=new Map(data.rows.map(r=>[r.url,r]));
+  let articleRecord=null;
+  function linkify(target,value){
+    const source=String(value||'');
+    const matcher=/https?:\/\/[^\s<>"'，。、「」『』）】]+/g;
+    let end=0;
+    for(const match of source.matchAll(matcher)){
+      target.append(document.createTextNode(source.slice(end,match.index)));
+      const url=match[0];
+      try{
+        const u=new URL(url);
+        if(!['http:','https:'].includes(u.protocol)||u.username||u.password)throw Error('Invalid link');
+        const a=document.createElement('a');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=url;target.append(a);
+      }catch(e){target.append(document.createTextNode(url))}
+      end=match.index+url.length;
+    }
+    target.append(document.createTextNode(source.slice(end)));
+  }
+  function showArticle(r){
+    const snap=r.article;
+    articleRecord=r;
+    $('boardArticleTitle').textContent='['+r.action+'] ['+r.category+'] '+r.title;
+    $('boardArticleMeta').textContent='發文者：'+(r.author||'未載明')+'　·　'+(snap?.posted||r.date.replaceAll('-','/'));
+    $('boardArticleOriginal').href=r.url;
+    $('boardArticleMail').hidden=!r.author;
+    $('boardArticleNote').textContent=snap?.checked?'文章快照：'+snap.checked.slice(0,16).replace('T',' ')+'（台灣時間）· 聯絡資訊請見原文':'尚未同步文章內容；請回 PTT 原文確認';
+    const body=$('boardArticleBody'),pushList=$('boardArticlePushList');
+    body.replaceChildren();pushList.replaceChildren();
+    if(snap?.body){linkify(body,snap.body)}
+    else body.textContent='目前尚無文章快照。\n請點上方「前往 PTT 原文」查看完整文章。';
+    const pushes=Array.isArray(snap?.pushes)?snap.pushes:[];
+    $('boardArticlePushes').hidden=!pushes.length;
+    for(const line of pushes){const div=document.createElement('div');div.className='article-push';linkify(div,line);pushList.append(div)}
+    articleDialog.showModal();
+    $('boardArticleScroll').scrollTop=0;
+    $('boardArticleClose').focus({preventScroll:true});
+  }
+  if(articleDialog){
+    for(const id of ['coach-recent','coach-results','market-results']){
+      const container=$(id);if(!container)continue;
+      container.addEventListener('click',event=>{
+        const link=event.target.closest('a[data-board-article]');
+        if(!link||!container.contains(link)||typeof articleDialog.showModal!=='function'||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+        const record=recordsByUrl.get(link.getAttribute('href'));
+        if(!record)return;
+        event.preventDefault();showArticle(record);
+      });
+    }
+    $('boardArticleClose').addEventListener('click',()=>articleDialog.close());
+    articleDialog.addEventListener('click',event=>{if(event.target===articleDialog){
+      const b=articleDialog.getBoundingClientRect();
+      if(event.clientX<b.left||event.clientX>b.right||event.clientY<b.top||event.clientY>b.bottom)articleDialog.close();
+    }});
+    $('boardArticleMail').addEventListener('click',()=>{
+      if(!articleRecord?.author||!boardDialog)return;
+      $('boardRecipientId').value=articleRecord.author;$('boardContactStatus').textContent='';
+      boardDialog.showModal();$('boardRecipientId').focus();$('boardRecipientId').select();
+    });
   }
   if($('coach-recent')){
     const active=coach.filter(r=>state(r)==='open');
