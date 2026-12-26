@@ -1,4 +1,4 @@
-"""Refresh only the two board-data payloads. No publication or PTT login.
+"""Refresh the public board-data payloads and check the pinned instructor roster. No PTT login or write.
 Run in a directory containing index.html, market.html and optional board-cache.json.
 Dependencies: Python 3.11+, lxml. Scheduled by GitHub Actions.
 """
@@ -200,15 +200,15 @@ def embed(page,payload):
     value,n=DATA.subn(lambda match:match[1]+encoded+match[3],page)
     if n!=1:raise ValueError('Missing or duplicate board-data payload')
     return value
-def six_months_ago(day):
-    year, month0 = divmod(day.year * 12 + day.month - 1 - 6, 12)
+def four_months_ago(day):
+    year, month0 = divmod(day.year * 12 + day.month - 1 - 4, 12)
     month = month0 + 1
     return date(year, month, min(day.day, calendar.monthrange(year, month)[1]))
 
 def scan_cutoff(day):
     # Scan at least the current Japanese snow-season administrative start.
     season_start = date(day.year if day.month >= 7 else day.year-1, 7, 1)
-    return min(six_months_ago(day), season_start)
+    return min(four_months_ago(day), season_start)
 
 def is_coach(record):
     return record.get('action') == '徵' and record.get('category') == '教練'
@@ -216,7 +216,7 @@ def is_coach(record):
 def keep_record(record, day):
     published = date.fromisoformat(record['date'])
     if not is_coach(record):
-        return published >= six_months_ago(day)
+        return published >= four_months_ago(day)
     if outdated(record, day):
         return False
     # Keep known future lesson/season requests even when older than the scan window.
@@ -232,7 +232,102 @@ def eligible_meta(meta, url, day):
         if published >= scan_cutoff(day):
             return True
         return bool(meta.get('record') and keep_record(meta['record'], day))
-    return published >= six_months_ago(day)
+    return published >= four_months_ago(day)
+
+ROSTER_URL=BASE+'M.1761309731.A.E82.html'
+RESORTS_RE=re.compile(r'const resorts=(\[.*?\]);',re.S)
+ASSIGN_RE=re.compile(r'const assignments=(\[.*?\]);',re.S)
+ROSTER_UPDATED_RE=re.compile(r'資料更新：\d{4}/\d{2}/\d{2}(?:（PTT名單有異動待確認）)?')
+ROSTER_LINE=re.compile(r'([A-Za-z][A-Za-z0-9]+)\s*(?:[（(]([^）)]+)[）)])?\s*(?:[（(]#([a-zA-Z0-9_-]{8})\s*[）)])?')
+def parse_roster(raw):
+    doc=html.fromstring(raw.decode('utf-8') if isinstance(raw,bytes) else raw)
+    root=doc.xpath('//*[@id="main-content"]')
+    if len(root)!=1: raise ValueError('PTT roster article not recognized')
+    root=root[0]
+    meta=root.xpath('.//span[contains(concat(" ",normalize-space(@class)," ")," article-meta-value ")]/text()')
+    if len(meta)<3 or meta[0].split()[0]!='zx87p' or meta[1]!='SkiSnowboard' or '駐場滑雪教練名單' not in meta[2]:
+        raise ValueError('PTT roster author/title changed')
+    season=re.search(r'(20\d{2})\s*[-–]\s*(20\d{2})',meta[2])
+    if not season: raise ValueError('PTT roster season title changed')
+    start_year,last_year=map(int,season.groups())
+    if not (2027<=last_year<=2100 and start_year<last_year):raise ValueError('Unexpected roster season')
+    body=root.text_content()
+    edits=re.findall(r'※\s*編輯:\s*zx87p\s*[^\n]*?,\s*(\d{2}/\d{2}/\d{4}\s+\d{2}:\d{2}:\d{2})',body)
+    if not edits: raise ValueError('PTT roster edit date missing')
+    updated=max(datetime.strptime(e,'%m/%d/%Y %H:%M:%S') for e in edits).isoformat()
+    country=region=area=resort=None
+    history=False; resorts=[]; assignments=[]; began=False
+    for line in body.splitlines():
+        line=line.strip()
+        if not line:continue
+        if line.startswith('●'):
+            began=True; country=line[1:].split(' （')[0].strip();region=area='';resort=None;continue
+        if not began:continue
+        if line=='--' or line.startswith('※ 發信站'):break
+        if line.startswith('◎'):region=line[1:].strip();area='';resort=None;continue
+        if line.startswith('○'):area=line[1:].strip();resort=None;continue
+        if line.startswith('・'):
+            resort=line[1:].strip();history=False
+            if not resort or resort in [r['name'] for r in resorts]: raise ValueError('Duplicate or empty resort heading')
+            resorts.append(dict(name=resort,country=country,region=region,area=area))
+            continue
+        if line=='----':history=True;continue
+        m=ROSTER_LINE.fullmatch(line)
+        if not m or not resort:raise ValueError('Unrecognized roster row: '+line[:80])
+        coach,years,aid=m.groups()
+        if years and re.fullmatch(r'#[A-Za-z0-9_-]{8}\s*',years) and not aid:
+            aid=years.strip()[1:];years=''
+        if years and years.startswith('#'):raise ValueError('Unrecognized introduction article')
+        # User confirmed the canonical PTT ID.
+        if coach.lower()=='upcj8':coach='rupcj8'
+        assignments.append([len(resorts)-1,coach,years or '',aid or '',int(history)])
+    if not resorts or not assignments:raise ValueError('Empty coach roster')
+    return dict(resorts=resorts,assignments=assignments,updated=updated,season_start=start_year,season_end=last_year)
+
+def json_for_js(obj):
+    return '[\n'+',\n'.join(json.dumps(row,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('>','\\u003e').replace('&','\\u0026') for row in obj)+'\n]'
+
+def apply_roster(page,roster,pending=False):
+    # Use the curated metadata (official links, photos, maps, aliases) in source HTML.
+    original=json.loads(RESORTS_RE.search(page)[1])
+    metadata={r['name']:r for r in original}
+    missing=[r['name'] for r in roster['resorts'] if r['name'] not in metadata]
+    if missing:raise ValueError('New resort(s) need official information: '+', '.join(missing))
+    mapped=[{**metadata[r['name']],**r} for r in roster['resorts']]
+    page,n=RESORTS_RE.subn(lambda m:'const resorts='+json_for_js(mapped)+';',page)
+    if n!=1:raise ValueError('Invalid resort payload')
+    page,n=ASSIGN_RE.subn(lambda m:'const assignments='+json_for_js(roster['assignments'])+';',page)
+    if n!=1:raise ValueError('Invalid assignment payload')
+    stamp=roster['updated'][:10].replace('-','/')
+    page=ROSTER_UPDATED_RE.subn('資料更新：'+stamp+('（PTT名單有異動待確認）' if pending else ''),page)[0]
+    end=roster['season_end']; start=end-1; short=str(end)[-2:]
+    page=page.replace('2026–2027 SNOW SEASON',f'{start}–{end} SNOW SEASON')
+    page=page.replace('2026–27 本季已更新',f'{start}–{short} 本季已更新')
+    page=page.replace('PTT 2022–2027 駐場滑雪教練名單',f'PTT {roster["season_start"]}–{end} 駐場滑雪教練名單')
+    page=page.replace('/-27$/.test(r.years)',f'/-{short}$/.test(r.years)')
+    return page
+
+def sync_roster(page,saved,raw=None):
+    old=saved.get('roster')
+    try:
+        candidate=parse_roster(raw if raw is not None else fetch(ROSTER_URL))
+        source_assignments=json.loads(ASSIGN_RE.search(page)[1])
+        source_resorts=json.loads(RESORTS_RE.search(page)[1])
+        prior=old['assignments'] if old else source_assignments
+        prior_resorts=old['resorts'] if old else source_resorts
+        if len(candidate['assignments'])<len(prior)*0.75 or len(candidate['resorts'])<len(prior_resorts)*0.75:
+            raise ValueError('Unexpected large roster removal; manual review required')
+        updated_page=apply_roster(page,candidate)
+        print('Roster unchanged:' if (old is not None and candidate==old) else 'Roster checked:',candidate['updated'],len(candidate['resorts']),'resorts;',len(candidate['assignments']),'assignments',flush=True)
+        return updated_page,candidate
+    except Exception as error:
+        print('::warning title=Roster needs review::'+str(error).replace('\n',' ')[:300],flush=True)
+        if old:
+            try:return apply_roster(page,old,pending=True),old
+            except Exception:pass
+        # Preserve the source roster and signal that the pinned article requires review.
+        return ROSTER_UPDATED_RE.subn(lambda m:m[0].split('（')[0]+'（PTT名單有異動待確認）',page)[0],old
+
 
 def refresh(directory):
     now=datetime.now(TZ)
@@ -274,10 +369,11 @@ def refresh(directory):
     rows=[r for r in rows if keep_record(r,today)]
     prior_count=sum(bool(v.get('record') and keep_record(v['record'],today)) for v in cache.values())
     if prior_count>=10 and len(rows)<prior_count/2:raise ValueError('Large unexpected record drop; review before publication')
-    data=dict(preview=False,updated=now.date().isoformat(),scope='最近半年徵／售；徵教練需求依上課日期與雪季剔除過期，文章定期複查。',rows=rows)
+    data=dict(preview=False,updated=now.date().isoformat(),scope='最近四個月徵／售；徵教練需求依上課日期與雪季剔除過期，文章定期複查。',rows=rows)
     # Prepare both pages before either is modified; writing temporary files protects each page.
-    pending={directory/name:embed((directory/name).read_text().replace('收錄一年內徵／售文','收錄最近半年徵／售文'),data) for name in ('index.html','market.html')}
-    pending[cachepath]=json.dumps({'full_scan':now.isoformat() if full else saved['full_scan'],'articles':newcache},ensure_ascii=False,indent=2)
+    roster_page,roster=sync_roster((directory/'index.html').read_text(),saved)
+    pending={directory/'index.html':embed(roster_page,data),directory/'market.html':embed((directory/'market.html').read_text().replace('收錄一年內徵／售文','收錄最近四個月徵／售文'),data)}
+    pending[cachepath]=json.dumps({'full_scan':now.isoformat() if full else saved['full_scan'],'articles':newcache,'roster':roster},ensure_ascii=False,indent=2)
     for path,contents in pending.items():path.with_suffix(path.suffix+'.tmp').write_text(contents)
     for path in pending:path.with_suffix(path.suffix+'.tmp').replace(path)
     print(f'Refreshed {len(rows)} records from {len(listed)} matching posts; roster unchanged.')
