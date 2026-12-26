@@ -200,23 +200,60 @@ def embed(page,payload):
     value,n=DATA.subn(lambda match:match[1]+encoded+match[3],page)
     if n!=1:raise ValueError('Missing or duplicate board-data payload')
     return value
-def one_year_ago(day):
-    try:return day.replace(year=day.year-1)
-    except ValueError:return day.replace(year=day.year-1,day=28)
+def six_months_ago(day):
+    year, month0 = divmod(day.year * 12 + day.month - 1 - 6, 12)
+    month = month0 + 1
+    return date(year, month, min(day.day, calendar.monthrange(year, month)[1]))
+
+def scan_cutoff(day):
+    # Scan at least the current Japanese snow-season administrative start.
+    season_start = date(day.year if day.month >= 7 else day.year-1, 7, 1)
+    return min(six_months_ago(day), season_start)
+
+def is_coach(record):
+    return record.get('action') == '徵' and record.get('category') == '教練'
+
+def keep_record(record, day):
+    published = date.fromisoformat(record['date'])
+    if not is_coach(record):
+        return published >= six_months_ago(day)
+    if outdated(record, day):
+        return False
+    # Keep known future lesson/season requests even when older than the scan window.
+    return published >= scan_cutoff(day) or bool(record.get('lesson_end') or record.get('season_end'))
+
+def eligible_meta(meta, url, day):
+    match = URL.fullmatch(url)
+    tag = get_tags(meta['title'])
+    if not match or not tag:
+        return False
+    published = datetime.fromtimestamp(int(match[1]), TZ).date()
+    if tag.group(1) == '徵' and tag.group(2) == '教練':
+        if published >= scan_cutoff(day):
+            return True
+        return bool(meta.get('record') and keep_record(meta['record'], day))
+    return published >= six_months_ago(day)
+
 def refresh(directory):
     now=datetime.now(TZ)
-    cutoff=one_year_ago(now.date())
+    today=now.date()
+    cutoff=scan_cutoff(today)
     recent_cutoff=now.date()-timedelta(days=7)
     cachepath=directory/'board-cache.json'
     saved=json.loads(cachepath.read_text()) if cachepath.exists() else {}
     cache=saved.get('articles',{})
     full=not saved.get('full_scan') or saved['full_scan'] < (now-timedelta(days=7)).isoformat()
     listed=list_board(now,cutoff if full else recent_cutoff)
-    if not full:
-        for u,meta in cache.items():
-            m=URL.fullmatch(u)
-            if m and cutoff<=datetime.fromtimestamp(int(m[1]),TZ).date()<recent_cutoff:
-                listed[u]={'title':meta['title'],'author':meta['author']}
+    listed={u:meta for u,meta in listed.items() if eligible_meta(meta,u,today)}
+    # Keep known, still-valid older coach requests, including across weekly full scans.
+    # In incremental scans preserve records not covered by the recent listing.
+    for u,meta in cache.items():
+        m=URL.fullmatch(u)
+        if not m or not eligible_meta(meta,u,today):
+            continue
+        published=datetime.fromtimestamp(int(m[1]),TZ).date()
+        if published<cutoff or (not full and published<recent_cutoff):
+            listed[u]={'title':meta['title'],'author':meta['author']}
     if not listed:raise ValueError('No matched posts: preserve prior snapshot for manual review')
     newcache={};rechecks=[]
     for url,meta in listed.items():
@@ -234,12 +271,12 @@ def refresh(directory):
         newcache[url]={**meta,'checked':now.isoformat(),'record':record}
     rows=[r['record'] for r in newcache.values() if r.get('record')]
     if not rows:raise ValueError('No valid rows: preserve previous preview')
-    prior_count=sum(bool(v.get('record')) for v in cache.values())
+    rows=[r for r in rows if keep_record(r,today)]
+    prior_count=sum(bool(v.get('record') and keep_record(v['record'],today)) for v in cache.values())
     if prior_count>=10 and len(rows)<prior_count/2:raise ValueError('Large unexpected record drop; review before publication')
-    rows=[r for r in rows if not (r['action']=='徵' and r['category']=='教練' and outdated(r,now.date()))]
-    data=dict(preview=False,updated=now.date().isoformat(),scope='一年內徵／售；徵教練需求依上課日期與雪季剔除過期，文章定期複查。',rows=rows)
+    data=dict(preview=False,updated=now.date().isoformat(),scope='最近半年徵／售；徵教練需求依上課日期與雪季剔除過期，文章定期複查。',rows=rows)
     # Prepare both pages before either is modified; writing temporary files protects each page.
-    pending={directory/name:embed((directory/name).read_text(),data) for name in ('index.html','market.html')}
+    pending={directory/name:embed((directory/name).read_text().replace('收錄一年內徵／售文','收錄最近半年徵／售文'),data) for name in ('index.html','market.html')}
     pending[cachepath]=json.dumps({'full_scan':now.isoformat() if full else saved['full_scan'],'articles':newcache},ensure_ascii=False,indent=2)
     for path,contents in pending.items():path.with_suffix(path.suffix+'.tmp').write_text(contents)
     for path in pending:path.with_suffix(path.suffix+'.tmp').replace(path)
